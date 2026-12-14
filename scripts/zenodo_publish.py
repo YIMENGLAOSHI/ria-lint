@@ -21,15 +21,19 @@ DIST = os.path.join(ROOT, "dist")
 BASE = "https://zenodo.org/api"
 
 
-def _meta():
-    ver = "0.2.0"
+def _meta(version=None):
+    ver = version or "0.3.0"
     try:
-        from ria_lint import __version__ as ver  # type: ignore
+        from ria_lint import __version__ as v  # type: ignore
+        if version is None:
+            ver = v
     except Exception:
         pass
+    title = "ria-lint — RIA L0 verified-anchor graph query tool & claim linter"
     desc = ("ria-lint: read-only CLI + Python API over the RIA L0 verified-anchor graph, "
             "plus a domain-agnostic deterministic criteria linter (10 judgments) for research-integrity "
-            "claim records. Anchors/criteria are machine-verified mirrors synced from the authoritative "
+            "claim records, and a self-verifying mirror integrity check (sha256 recomputation on the "
+            "consumer). Anchors/criteria are machine-verified mirrors synced from the authoritative "
             "materials-ria-audit repository (generate-don't-author). Zero runtime dependencies.")
     return {
         "metadata": {
@@ -55,11 +59,13 @@ def _meta():
     }
 
 
-def _files():
+def _files(version=None):
     out = []
     if os.path.isdir(DIST):
-        for f in os.listdir(DIST):
+        for f in sorted(os.listdir(DIST)):
             if f.endswith(".whl") or f.endswith(".tar.gz"):
+                if version and version.lstrip("v") not in f:
+                    continue
                 out.append(os.path.join(DIST, f))
     return out
 
@@ -90,9 +96,13 @@ def _retry(fn, tries=4, base=6):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--version")
+    ap.add_argument("--parent-recid", help="published recid of a prior version → create new version under same concept")
+    ap.add_argument("--draft-id", help="operate on an existing draft deposition id (skip creation)")
     ns = ap.parse_args()
-    meta = _meta()
-    files = _files()
+    meta = _meta(version=ns.version)
+    ver = meta["metadata"]["version"]
+    files = _files(version=ver)
     print("=== metadata ===")
     print(json.dumps(meta, ensure_ascii=False, indent=1))
     print("=== files ===")
@@ -104,10 +114,10 @@ def main():
     if not token:
         print("ERROR: 需要环境变量 ZENODO_TOKEN", file=sys.stderr); return 2
     if not files:
-        print("ERROR: dist/ 无 wheel/sdist; 先 python -m build", file=sys.stderr); return 2
+        print("ERROR: dist/ 无匹配 %s 的 wheel/sdist; 先 python -m build" % ver, file=sys.stderr); return 2
 
     title = meta["metadata"]["title"]
-    version = meta["metadata"]["version"]
+    version = ver
 
     def _get(url):
         return json.loads(_retry(lambda: _req(url, "GET", token)).read().decode())
@@ -115,24 +125,41 @@ def main():
     def _post(url, **kw):
         return _retry(lambda: _req(url, "POST", token, **kw))
 
-    # 幂等: 先看是否已有同 title/version 的 draft 可复用, 避免重试造成重复 deposition
-    depid = None
-    try:
-        deps = _get(BASE + "/deposit/depositions?size=100")
-        for d in deps:
-            md = d.get("metadata", {})
-            if md.get("title") == title and md.get("version") == version and d.get("state") != "published":
-                depid = d["id"]; break
-    except Exception as e:
-        print("list depositions failed (will create):", e, file=sys.stderr)
+    def _put(url, body):
+        return _retry(lambda: _req(url, "PUT", token, data=body,
+                                   headers={"Content-Type": "application/json"}))
 
-    if depid:
-        print("reusing existing draft deposition:", depid)
+    depid = None
+    if ns.draft_id:
+        depid = ns.draft_id
+        print("operating on existing draft:", depid)
+        _put("%s/deposit/depositions/%s" % (BASE, depid), meta)
+    elif ns.parent_recid:
+        # 在同 concept 下创建新版本(继承 concept DOI); 新版 Zenodo 用 actions/newversion
+        try:
+            dep = json.loads(_post("%s/deposit/depositions/%s/actions/newversion" % (BASE, ns.parent_recid)).read().decode())
+            depid = dep["id"]
+            print("created new version under parent", ns.parent_recid, "-> draft", depid)
+            _put("%s/deposit/depositions/%s" % (BASE, depid), meta)
+        except urllib.error.HTTPError as e:
+            print("versions failed:", e.code, e.read().decode()[:300], file=sys.stderr); return 1
     else:
-        dep = json.loads(_post(BASE + "/deposit/depositions",
-                               data=meta, headers={"Content-Type": "application/json"}).read().decode())
-        depid = dep["id"]
-        print("deposition:", depid, "draft link:", dep.get("links", {}).get("html"))
+        # 幂等: 先看是否已有同 title/version 的 draft 可复用, 避免重试造成重复 deposition
+        try:
+            deps = _get(BASE + "/deposit/depositions?size=100")
+            for d in deps:
+                md = d.get("metadata", {})
+                if md.get("title") == title and md.get("version") == version and d.get("state") != "published":
+                    depid = d["id"]; break
+        except Exception as e:
+            print("list depositions failed (will create):", e, file=sys.stderr)
+        if depid:
+            print("reusing existing draft deposition:", depid)
+        else:
+            dep = json.loads(_post(BASE + "/deposit/depositions",
+                                   data=meta, headers={"Content-Type": "application/json"}).read().decode())
+            depid = dep["id"]
+            print("deposition:", depid, "draft link:", dep.get("links", {}).get("html"))
 
     # 已上传文件(按名)跳过
     have = set()
