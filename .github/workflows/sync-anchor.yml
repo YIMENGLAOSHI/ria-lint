@@ -1,0 +1,39 @@
+name: Sync Anchor Mirror
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # 每周一 06:00 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: check drift
+        id: drift
+        run: |
+          set +e
+          python scripts/sync_anchor.py --check
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - name: refresh mirror
+        if: steps.drift.outputs.rc == '3'
+        run: |
+          python scripts/sync_anchor.py
+      - name: open PR if changed
+        if: steps.drift.outputs.rc == '3'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/sync-anchor-mirror
+          commit-message: "chore(mirror): sync L0 anchor graph from materials-ria-audit"
+          title: "chore(mirror): sync L0 anchor graph"
+          body: |
+            Automated: weekly sync of `src/ria_lint/_data/anchors.json` from the
+            authoritative graph in `materials-ria-audit`. See `scripts/sync_anchor.py`.
+            generate-don't-author: this PR only copies machine-verified upstream data.
+          add-paths: src/ria_lint/_data/anchors.json
