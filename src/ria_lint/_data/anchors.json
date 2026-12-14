@@ -1,11 +1,11 @@
 {
  "mirror_of": "materials-ria-audit/registry/anchors.json",
  "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/anchors.json",
- "anchors_sha256": "c77f1e42cbd187eee9573adb13fb5fe88853dc23a6708b809c1c263613ea06ff",
- "node_count": 50,
- "mirrored_at": "2026-12-14T19:01:56",
- "version": "0.4",
- "schema_version": "0.5",
+ "anchors_sha256": "191af070ca7858635b8c1d4e5ab4456602084281a179436987c1209cc3c224a4",
+ "node_count": 53,
+ "mirrored_at": "2026-12-14T19:26:45",
+ "version": "0.5",
+ "schema_version": "0.6",
  "recheck_policy": "url/doi 节点默认 180 天重验; 过期(checked_at+recheck_after<今天)在 anchor_lookup 中标 stale。metric/axiom/commit/finding 节点随被审对象变更而重算。",
  "note": "派生镜像，勿手改。权威源 materials-ria-audit（该仓 tools/recheck.py 每月复验 url/doi）；重跑 scripts/sync_anchor.py 刷新。",
  "anchors": [
@@ -769,6 +769,64 @@
    "depends_on": [
     "10.1038/s41586-026-11037-x",
     "10.1063/5.0231202"
+   ]
+  },
+  {
+   "id": "pol-kasprzak-2006",
+   "group": "Polariton/Neutral-condensate",
+   "value": "10.1038/nature05131",
+   "source": "Kasprzak et al., Nature 443,409 (2006)",
+   "conclusion": "极化激元/中性凝聚 核验: 激子极化激元 BEC(19K); 中性准粒子宏观相干, 非电荷超导 → 无缺陷",
+   "verification_method": "ria-lint audit + build_receipt; 锚点 url_verify 机器核验",
+   "audit_flags": [],
+   "audit_core_sha256": "75b4241691ec749f56e2ab684dc588b3f11bb6d5b1a09f6f8c6d2135a1d23812",
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T19:25:31",
+   "recheck_after": null,
+   "supersedes": null,
+   "kind": "doi",
+   "doi": "10.1038/nature05131",
+   "url": "https://doi.org/10.1038/nature05131"
+  },
+  {
+   "id": "pol-amo-2009",
+   "group": "Polariton/Neutral-condensate",
+   "value": "10.1038/nphys1364",
+   "source": "Amo et al., Nat. Phys. 5,805 (2009)",
+   "conclusion": "极化激元/中性凝聚 核验: 极化激元超流(中性玻色流体, 无粘); 超流≠超导(无零阻/迈斯纳) → 无缺陷",
+   "verification_method": "ria-lint audit + build_receipt; 锚点 url_verify 机器核验",
+   "audit_flags": [],
+   "audit_core_sha256": "4bf911e716b4073caefdb44e8cb2d526904f10414bb51a1241e587f634cb90c1",
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T19:25:36",
+   "recheck_after": null,
+   "supersedes": null,
+   "kind": "doi",
+   "doi": "10.1038/nphys1364",
+   "url": "https://doi.org/10.1038/nphys1364"
+  },
+  {
+   "id": "pol-conflation-audit",
+   "group": "Polariton/Neutral-condensate",
+   "value": "二次传播: '室温极化激元超流≈室温超导'",
+   "source": "二次传播: '室温极化激元超流≈室温超导'",
+   "conclusion": "极化激元/中性凝聚 核验: flags=1: RIA-J-SHADOWDEF — 以中性极化激元超流/凝聚替代带电超导(不带电、无 Meissner、无 dc 零阻); 两类不同对称破缺。",
+   "verification_method": "ria-lint audit + build_receipt; 锚点 url_verify 机器核验",
+   "audit_flags": [
+    "RIA-J-SHADOWDEF"
+   ],
+   "audit_core_sha256": "ea810b82eb4a8eed382127d42315106941965bf8142bc084300f9d2ad1032e9b",
+   "verified": true,
+   "http_status": null,
+   "checked_at": "2026-12-14T00:00:00",
+   "recheck_after": null,
+   "supersedes": null,
+   "kind": "finding",
+   "depends_on": [
+    "10.1038/nphys1364",
+    "10.1038/nature05131"
    ]
   }
  ]
