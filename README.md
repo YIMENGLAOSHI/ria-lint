@@ -25,6 +25,8 @@ ria-lint resolve <URL or DOI>      # exact match; 200/verified → exit 0, miss 
 ria-lint find <QUERY>              # substring across value/url/doi/id/group/conclusion/source
 ria-lint list [--group G] [--kind K]
 ria-lint meta                      # mirror provenance (sha256, node_count, source, mirrored_at)
+ria-lint lint FILE...             # run 10 deterministic judgments on claim-record JSON (exit 1 if any flag)
+ria-lint criteria                  # list bundled judgment specs (source/sha256/count)
 ```
 
 Global flag `--json` for machine-readable output:
@@ -35,6 +37,12 @@ $ ria-lint --json resolve 10.48550/arXiv.2605.12832
 
 $ ria-lint --json list --kind url
 [ ... 13 nodes ... ]
+
+$ ria-lint lint claim.json          # 10 条判据跑在主张记录上
+[CLAIM-KAIROS-PROPHET-2026] flags=3
+  RIA-J-BENCHLEAK  公开基准均分作标题，未声明训练×测试重叠筛查
+  RIA-J-LICENSE    宣称开源但 license 缺失
+  RIA-J-MODELTRANSPARENCY  专有模型驱动有效性主张，无可复算规格/第三方核查
 ```
 
 Accepted forms for `resolve`:
@@ -53,12 +61,15 @@ ria_lint.resolve(doi="10.1088/1361-6668/ad2b78")           # dict or None
 ria_lint.find("LK-99")                                      # list of dicts
 ria_lint.list_nodes(group="Matbench", kind="url")          # filtered
 ria_lint.graph_meta()
-# {'version': '0.1', 'schema_version': '0.2',
-#  'node_count': 25, 'anchors_sha256': '7c736dc6...',
+# {'version': '0.2', 'schema_version': '0.3',
+#  'node_count': 40, 'anchors_sha256': '982bef91...',
 #  'mirrored_at': '2026-12-14T...',
 #  'mirror_of': 'materials-ria-audit/registry/anchors.json',
 #  'source': 'https://raw.githubusercontent.com/...',
 #  'recheck_policy': '...'}
+
+ria_lint.audit(record)      # run the 10 deterministic judgments on a claim-record dict
+# -> [{"judgment": "RIA-J-SHADOWDEF", "claim": ..., "detail": ..., "action": ...}, ...]
 ```
 
 Returned dicts are copies — safe to mutate locally, no state leak.
@@ -84,8 +95,8 @@ Returned dicts are copies — safe to mutate locally, no state leak.
 ## Sync mechanism
 
 `scripts/sync_anchor.py`:
-- `--check` — fetch upstream, compare sha256 of the `anchors` array (sorted-key canonicalization); exit 3 on drift, 2 on network failure, 0 on match.
-- default — refresh `src/ria_lint/_data/anchors.json`, stamp `mirrored_at` and `anchors_sha256`.
+- `--check` — fetch upstream, compare sha256 of the `anchors` array AND the `criteria` payload (sorted-key canonicalization); exit 3 on drift, 2 on network failure, 0 on match.
+- default — refresh `src/ria_lint/_data/anchors.json` and `criteria.json`, stamping `mirrored_at` / `anchors_sha256` / `criteria_sha256`.
 
 Weekly CI (`.github/workflows/sync-anchor.yml`) opens a PR on drift.
 

@@ -9,6 +9,7 @@ fields on url/doi nodes are machine-set by `tools/recheck.py` in the upstream re
 never hand-authored (generate-don't-author).
 """
 from .graph import resolve, find, list_nodes, graph_meta
+from .lint import audit, JUDGMENTS
 
-__all__ = ["resolve", "find", "list_nodes", "graph_meta", "__version__"]
-__version__ = "0.1.0"
+__all__ = ["resolve", "find", "list_nodes", "graph_meta", "audit", "JUDGMENTS", "__version__"]
+__version__ = "0.2.0"

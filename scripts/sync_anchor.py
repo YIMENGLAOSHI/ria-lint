@@ -17,8 +17,11 @@ import argparse, datetime, hashlib, json, os, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIRROR = os.path.join(HERE, "..", "src", "ria_lint", "_data", "anchors.json")
+CRIT_MIRROR = os.path.join(HERE, "..", "src", "ria_lint", "_data", "criteria.json")
 RAW = ("https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/"
        "main/registry/anchors.json")
+RAW_CRIT = ("https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/"
+            "main/registry/criteria.json")
 UA = "Mozilla/5.0 (ria-lint; +anchor-mirror-sync)"
 
 
@@ -56,6 +59,32 @@ def fetch():
         return None, None
 
 
+def fetch_url(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        sys.stderr.write("fetch %s failed: %s\n" % (url, e))
+        return None
+
+
+def build_criteria_mirror(cdata):
+    if not isinstance(cdata, dict) or not cdata.get("judgments"):
+        return None
+    blob = json.dumps(cdata, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return {
+        "mirror_of": "materials-ria-audit/registry/criteria.json",
+        "source": RAW_CRIT,
+        "criteria_sha256": hashlib.sha256(blob).hexdigest(),
+        "judgment_count": len(cdata["judgments"]),
+        "mirrored_at": datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+        "version": cdata.get("version"),
+        "note": "派生镜像,勿手改。权威源 materials-ria-audit。",
+        "payload": cdata,
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -67,16 +96,35 @@ def main(argv=None):
     if mirror is None:
         sys.stderr.write("authoritative source is not a valid anchor graph\n")
         return 1
+
+    # criteria mirror (best-effort; network blip on criteria should not block anchor sync)
+    cdata = fetch_url(RAW_CRIT)
+    cmirror = build_criteria_mirror(cdata) if cdata else None
+
     if ns.check:
+        rc = 0
         if not os.path.exists(MIRROR):
             print("MIRROR_MISSING"); return 3
         cur = json.load(open(MIRROR, encoding="utf-8"))
-        same = cur.get("anchors_sha256") == mirror["anchors_sha256"]
-        print("in_sync" if same else
-              f"DRIFT bundled={cur.get('anchors_sha256')} upstream={mirror['anchors_sha256']}")
-        return 0 if same else 3
+        if cur.get("anchors_sha256") != mirror["anchors_sha256"]:
+            print(f"ANCHOR DRIFT bundled={cur.get('anchors_sha256')} upstream={mirror['anchors_sha256']}")
+            rc = 3
+        else:
+            print("anchors in_sync")
+        if cmirror and os.path.exists(CRIT_MIRROR):
+            cc = json.load(open(CRIT_MIRROR, encoding="utf-8"))
+            if cc.get("criteria_sha256") != cmirror["criteria_sha256"]:
+                print(f"CRITERIA DRIFT bundled={cc.get('criteria_sha256')} upstream={cmirror['criteria_sha256']}")
+                rc = 3
+            else:
+                print("criteria in_sync")
+        return rc
+
     json.dump(mirror, open(MIRROR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"synced {mirror['node_count']} nodes | sha256={mirror['anchors_sha256'][:12]}")
+    print(f"synced {mirror['node_count']} anchors | sha256={mirror['anchors_sha256'][:12]}")
+    if cmirror:
+        json.dump(cmirror, open(CRIT_MIRROR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(f"synced {cmirror['judgment_count']} criteria | sha256={cmirror['criteria_sha256'][:12]}")
     return 0
 
 

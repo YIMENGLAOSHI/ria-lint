@@ -36,4 +36,4 @@ jobs:
             Automated: weekly sync of `src/ria_lint/_data/anchors.json` from the
             authoritative graph in `materials-ria-audit`. See `scripts/sync_anchor.py`.
             generate-don't-author: this PR only copies machine-verified upstream data.
-          add-paths: src/ria_lint/_data/anchors.json
+          add-paths: src/ria_lint/_data/anchors.json,src/ria_lint/_data/criteria.json

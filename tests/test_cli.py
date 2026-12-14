@@ -80,6 +80,36 @@ class CliBehavior(unittest.TestCase):
         for k in ("version", "node_count", "anchors_sha256", "mirror_of", "source"):
             self.assertIn(k, m)
 
+    def test_criteria_lists_judgments(self):
+        rc, out = run_cli(["--json", "criteria"])
+        self.assertEqual(rc, 0)
+        arr = json.loads(out)
+        self.assertGreaterEqual(len(arr), 10)
+        self.assertTrue(all("id" in j for j in arr))
+
+    def test_lint_clean_file_exit0(self, ):
+        import tempfile, os, json as _json
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "clean.json")
+        _json.dump({"id": "c", "product": "p", "release": {"claims_open": False}, "claims": []},
+                   open(p, "w", encoding="utf-8"))
+        rc, out = run_cli(["lint", p])
+        self.assertEqual(rc, 0)
+
+    def test_lint_dirty_file_exit1(self):
+        import tempfile, os, json as _json
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "dirty.json")
+        _json.dump({"id": "c", "product": "p", "release": {"claims_open": True, "license": None},
+                    "claims": [], "shadow_definition": {"present": True, "declared": False}},
+                   open(p, "w", encoding="utf-8"))
+        rc, out = run_cli(["--json", "lint", p])
+        self.assertEqual(rc, 1)
+        res = _json.loads(out)
+        flags = res[p]["flags"]
+        self.assertEqual(sorted(f["judgment"] for f in flags),
+                         ["RIA-J-LICENSE", "RIA-J-SHADOWDEF"])
+
 
 if __name__ == "__main__":
     unittest.main()

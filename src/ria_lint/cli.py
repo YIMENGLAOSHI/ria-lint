@@ -16,9 +16,12 @@ Exit codes:
 from __future__ import annotations
 import argparse
 import json
+import os
 import sys
 
-from . import __version__, graph
+from . import __version__, graph, lint
+
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_data")
 
 
 def _print_node(n):
@@ -52,6 +55,14 @@ def _resolve(target):
 
 
 def main(argv=None):
+    # Windows 控制台默认窄编码(cp936/GBK)会让 CJK/⇒/× 触发 UnicodeEncodeError;
+    # 统一切到 UTF-8 且遇错替换, 保证跨终端不崩(内容仍 UTF-8, CI/Linux 无影响)。
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
     p = argparse.ArgumentParser(
         prog="ria-lint",
         description="Query the RIA L0 verified-anchor graph (read-only).",
@@ -68,6 +79,9 @@ def main(argv=None):
     pl.add_argument("--group")
     pl.add_argument("--kind")
     sub.add_parser("meta", help="mirror provenance (source/sha256/count)")
+    plt = sub.add_parser("lint", help="run deterministic judgments on claim record JSON file(s)")
+    plt.add_argument("files", nargs="+")
+    sub.add_parser("criteria", help="list bundled criteria specs (source/sha/count)")
 
     ns = p.parse_args(argv)
     as_json = ns.json
@@ -111,6 +125,42 @@ def main(argv=None):
             for k, v in m.items():
                 print(f"{k}: {v}")
         return 0
+
+    if ns.cmd == "criteria":
+        try:
+            c = json.load(open(os.path.join(_DATA, "criteria.json"), encoding="utf-8"))
+        except FileNotFoundError:
+            print("NO_CRITERIA"); return 4
+        payload = c.get("payload", {})
+        rows = payload.get("judgments", [])
+        if as_json:
+            print(json.dumps(rows, ensure_ascii=False)); return 0
+        print("# RIA 判据 (mirrored from %s @ %s)" % (c.get("mirror_of"), c.get("mirrored_at")))
+        for j in rows:
+            print(f"[{j['id']}] {j.get('name','')}")
+            print(f"    {j.get('statement','')}")
+        print(f"-- {len(rows)} judgments, criteria_sha256={c.get('criteria_sha256','')[:12]} --")
+        return 0
+
+    if ns.cmd == "lint":
+        total_flags = 0
+        results = {}
+        for path in ns.files:
+            try:
+                rec = json.load(open(path, encoding="utf-8"))
+            except Exception as e:
+                print(f"ERROR {path}: {e}", file=sys.stderr); return 4
+            flags = lint.audit(rec)
+            total_flags += len(flags)
+            results[path] = {"id": rec.get("id"), "flags": flags}
+            if not as_json:
+                head = f"[{rec.get('id', os.path.basename(path))}] flags={len(flags)}"
+                print(head)
+                for f in flags:
+                    print(f"  {f['judgment']}  {f['detail']}")
+        if as_json:
+            print(json.dumps(results, ensure_ascii=False))
+        return 1 if total_flags else 0
 
     return 2
 

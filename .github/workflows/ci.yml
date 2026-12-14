@@ -27,6 +27,19 @@ jobs:
       - name: CLI smoke (offline)
         run: |
           ria-lint meta
+          ria-lint criteria | tail -1
           ria-lint resolve https://arxiv.org/abs/2307.12008
           ria-lint find matbench | head -5
           ria-lint --json list --kind url | python -c "import json,sys; a=json.load(sys.stdin); assert len(a)>=10; print('url_nodes=',len(a))"
+      - name: lint self-check on bundled fixtures
+        run: |
+          python - <<'PY'
+          import json, tempfile, os, subprocess, sys
+          rec = {"id": "t", "product": "p", "release": {"claims_open": True, "license": None},
+                 "claims": [], "shadow_definition": {"present": True, "declared": False}}
+          d = tempfile.mkdtemp(); p = os.path.join(d, "c.json")
+          json.dump(rec, open(p, "w", encoding="utf-8"))
+          rc = subprocess.run(["ria-lint", "lint", p], capture_output=True).returncode
+          assert rc == 1, "expected flags for shadow+license, got rc=%d" % rc
+          print("lint flags detected (rc=1) OK")
+          PY

@@ -1,0 +1,98 @@
+{
+ "mirror_of": "materials-ria-audit/registry/criteria.json",
+ "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/criteria.json",
+ "criteria_sha256": "c7ef6f5b952105923d581b28da728628dd2f052c77b8fb57c4234972b4fbc018",
+ "judgment_count": 10,
+ "mirrored_at": "2026-12-14T14:51:55",
+ "version": "0.1",
+ "note": "派生镜像,勿手改。权威源 materials-ria-audit。",
+ "payload": {
+  "version": "0.1",
+  "date": "2026-12-14",
+  "tool": "tools/claims_check.py (Tier-1 deterministic materials-claim judgments)",
+  "lineage": "自 evidence-schema/registry/model-claims.json 迁移并扩展；新增 RIA-J-SHADOWDEF 与 RIA-J-METRICFLIP，把 TOE-SYLVA 的'替身对象/前提偷渡'外推到材料榜单与超导主张。",
+  "novelty_constraint": "分层形式化保障已有外部约定集 math-commons/formalization-assurance（FA-F1 错对象 / FA-F2 空虚）。本仓不宣称首创分层审计；差异在第三方对抗复算 + 跨域 + 反证即重算 + 审计其自我审计。",
+  "judgments": [
+   {
+    "id": "RIA-J-SHADOWDEF",
+    "name": "shadow_definition",
+    "statement": "结论所依赖的对象/定义是替身（与声称的权威对象不同名或遮蔽之），且未声明 ⇒ 缺陷（结论只关于替身）。",
+    "formal": "shadow_definition.present ∧ ¬declared ⇒ DEFECT",
+    "anchor_case": {
+     "product": "TOE-SYLVA riemannZeta / LK-99 Cu2S 杂质",
+     "expected": "FIRES"
+    },
+    "positive_control": {
+     "product": "复用 Mathlib 权威定义 / 已声明替身",
+     "expected": "PASSES"
+    }
+   },
+   {
+    "id": "RIA-J-METRICFLIP",
+    "name": "metric_flip",
+    "statement": "标称指标与实算指标不符且未声明 ⇒ 缺陷（榜单排序/结论只关于替身量）；已披露但未重算历史 ⇒ 记 residual gap。",
+    "formal": "claimed_metric ≠ actual_metric ∧ ¬declared ⇒ DEFECT",
+    "anchor_case": {
+     "product": "Matbench v0.1 分类榜 ROC-AUC=阈值BA（已披露）",
+     "expected": "PASSES (disclosed)"
+    },
+    "negative_case": {
+     "product": "hypothetical 未披露 ROC-AUC=BA",
+     "expected": "FIRES"
+    }
+   },
+   {
+    "id": "RIA-J-COUNTERFACTUAL",
+    "name": "counterfactual_control_disclosure",
+    "statement": "以数字孪生/合成对照充当或缩减对照臂者，须并列声明对照设计与可比性假设；未声明 ⇒ 缺陷。",
+    "anchor_case": {
+     "product": "Unlearn.AI PROCOVA",
+     "expected": "FIRES"
+    }
+   },
+   {
+    "id": "RIA-J-REGSTATUS",
+    "name": "regulatory_status_precision",
+    "statement": "声称监管已认可/对齐者，须区分 final/draft/厂商自述覆盖；未标注 ⇒ 缺陷。",
+    "anchor_case": {
+     "product": "Unlearn.AI PROCOVA",
+     "expected": "FIRES"
+    }
+   },
+   {
+    "id": "RIA-J-MODELTRANSPARENCY",
+    "name": "model_transparency",
+    "statement": "影响有效性/监管主张的专有模型须提供可独立复算规格或第三方核查；仅给分数不给模型 ⇒ 缺陷/升级阻断。",
+    "anchor_case": {
+     "product": "PROCOVA / 仅预览权重的基础模型",
+     "expected": "FIRES"
+    }
+   },
+   {
+    "id": "RIA-J-ANCHOR",
+    "name": "anchor_existence_check",
+    "statement": "主张锚点(URL/DOI)须带存在性核验状态；verified=false ⇒ 缺陷，未核验 ⇒ 不得升级。"
+   },
+   {
+    "id": "RIA-J-HEADLINE",
+    "name": "headline_decomposition",
+    "statement": "少数任务驱动的均值领先须并列分解；只报均值 ⇒ 缺陷。"
+   },
+   {
+    "id": "RIA-J-BENCHLEAK",
+    "name": "benchmark_leakage_check",
+    "statement": "以公开基准均分作标题者须声明训练×测试重叠筛查；未声明 ⇒ 缺陷。"
+   },
+   {
+    "id": "RIA-J-ENDPOINT",
+    "name": "endpoint_surrogate",
+    "statement": "以'胜过人/达标'为标题而测量替代终点者须声明终点类型；未声明 ⇒ 缺陷。"
+   },
+   {
+    "id": "RIA-J-LICENSE",
+    "name": "license_completeness",
+    "statement": "宣称开源须有 license 登记；缺失 ⇒ 缺陷。"
+   }
+  ]
+ }
+}
