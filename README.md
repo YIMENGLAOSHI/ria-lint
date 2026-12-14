@@ -96,7 +96,7 @@ pip install -e .
 python -m pytest tests -q
 ```
 
-Matrix CI on Python 3.9 / 3.11 / 3.12.
+Matrix CI on Python 3.10 / 3.11 / 3.12 (package targets 3.9+, stdlib only).
 
 ## License
 
