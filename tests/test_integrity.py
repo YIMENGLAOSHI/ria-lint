@@ -27,7 +27,7 @@ class Integrity(unittest.TestCase):
         self.assertTrue(v["structural_ok"])
         self.assertTrue(v["ok"])
         self.assertGreaterEqual(v["node_count"], 40)
-        self.assertEqual(v["judgment_count"], 10)
+        self.assertEqual(v["judgment_count"], 11)
 
     def test_recorded_matches_actual(self):
         v = graph.verify_integrity()
