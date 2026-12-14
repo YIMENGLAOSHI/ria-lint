@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ria-lint"
-version = "0.5.0"
+version = "0.5.1"
 description = "Read-only CLI + Python API for the RIA L0 verified-anchor graph, plus a zero-dependency deterministic claim linter (10 judgments) with self-verifying mirror integrity."
 readme = "README.md"
 requires-python = ">=3.9"
