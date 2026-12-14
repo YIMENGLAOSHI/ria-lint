@@ -109,6 +109,15 @@ python -m pytest tests -q
 
 Matrix CI on Python 3.10 / 3.11 / 3.12 (package targets 3.9+, stdlib only).
 
+## Citation
+
+`
+Yimeng. (2026). ria-lint — RIA L0 verified-anchor graph query tool & claim linter
+(v0.2.0). Zenodo. https://doi.org/10.5281/zenodo.25180763
+`
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25180763.svg)](https://doi.org/10.5281/zenodo.25180763)
+
 ## License
 
 MIT.

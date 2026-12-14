@@ -73,6 +73,20 @@ def _req(url, method="GET", token=None, data=None, headers=None):
     return urllib.request.urlopen(req, timeout=60)
 
 
+def _retry(fn, tries=4, base=6):
+    """网络抖动重试; 返回 fn() 结果, 耗尽则抛出最后一次异常。"""
+    import time
+    last = None
+    for i in range(tries):
+        try:
+            return fn()
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = e
+            if i < tries - 1:
+                time.sleep(base * (i + 1))
+    raise last
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -91,20 +105,49 @@ def main():
         print("ERROR: 需要环境变量 ZENODO_TOKEN", file=sys.stderr); return 2
     if not files:
         print("ERROR: dist/ 无 wheel/sdist; 先 python -m build", file=sys.stderr); return 2
+
+    title = meta["metadata"]["title"]
+    version = meta["metadata"]["version"]
+
+    def _get(url):
+        return json.loads(_retry(lambda: _req(url, "GET", token)).read().decode())
+
+    def _post(url, **kw):
+        return _retry(lambda: _req(url, "POST", token, **kw))
+
+    # 幂等: 先看是否已有同 title/version 的 draft 可复用, 避免重试造成重复 deposition
+    depid = None
     try:
-        r = _req(BASE + "/deposit/depositions", "POST", token,
-                 data=meta, headers={"Content-Type": "application/json"})
-        dep = json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        print("create failed:", e.code, e.read().decode()[:300], file=sys.stderr); return 1
-    depid = dep["id"]
-    print("deposition:", depid, "draft link:", dep.get("links", {}).get("html"))
+        deps = _get(BASE + "/deposit/depositions?size=100")
+        for d in deps:
+            md = d.get("metadata", {})
+            if md.get("title") == title and md.get("version") == version and d.get("state") != "published":
+                depid = d["id"]; break
+    except Exception as e:
+        print("list depositions failed (will create):", e, file=sys.stderr)
+
+    if depid:
+        print("reusing existing draft deposition:", depid)
+    else:
+        dep = json.loads(_post(BASE + "/deposit/depositions",
+                               data=meta, headers={"Content-Type": "application/json"}).read().decode())
+        depid = dep["id"]
+        print("deposition:", depid, "draft link:", dep.get("links", {}).get("html"))
+
+    # 已上传文件(按名)跳过
+    have = set()
+    try:
+        fl = _get("%s/deposit/depositions/%s/files" % (BASE, depid))
+        have = {f.get("filename") for f in fl}
+    except Exception as e:
+        print("listing files failed (will attempt all):", e, file=sys.stderr)
+
     for f in files:
         name = os.path.basename(f)
+        if name in have:
+            print("already uploaded:", name); continue
         ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
-        with open(f, "rb") as fh:
-            body = fh.read()
-        url = "%s/deposit/depositions/%s/files" % (BASE, depid)
+        body = open(f, "rb").read()
         boundary = "----rialint"
         pre = ("--%s\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\n%s\r\n"
                "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\n"
@@ -112,18 +155,26 @@ def main():
         post = ("\r\n--%s--\r\n") % boundary
         payload = pre.encode() + body + post.encode()
         try:
-            rr = _req(url, "POST", token, data=payload,
-                      headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+            rr = _post("%s/deposit/depositions/%s/files" % (BASE, depid), data=payload,
+                       headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
             print("uploaded", name, rr.status)
         except urllib.error.HTTPError as e:
             print("upload failed", name, e.code, e.read().decode()[:300], file=sys.stderr); return 1
+
+    # publish 幂等: 若已 published 直接取 DOI
     try:
-        pr = _req("%s/deposit/depositions/%s/actions/publish" % (BASE, depid), "POST", token)
+        pr = _post("%s/deposit/depositions/%s/actions/publish" % (BASE, depid))
         doi = json.loads(pr.read().decode())["metadata"]["doi"]
         print("PUBLISHED DOI:", doi)
-        return 0
     except urllib.error.HTTPError as e:
-        print("publish failed:", e.code, e.read().decode()[:400], file=sys.stderr); return 1
+        bodytxt = e.read().decode()[:400]
+        if e.code == 409 and "already public" in bodytxt.lower():
+            print("already published; fetching DOI")
+            rec = _get(BASE + "/deposit/depositions/%s" % depid)
+            print("PUBLISHED DOI:", rec["metadata"].get("doi"))
+        else:
+            print("publish failed:", e.code, bodytxt, file=sys.stderr); return 1
+    return 0
 
 
 if __name__ == "__main__":

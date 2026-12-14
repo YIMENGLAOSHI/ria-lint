@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use ria-lint, please cite it as below."
+title: "ria-lint — RIA L0 verified-anchor graph query tool & claim linter"
+version: 0.2.0
+doi: 10.5281/zenodo.25180763
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/yimeng2026/ria-lint"
+authors:
+  - name: "Yimeng"
+keywords:
+  - research-integrity
+  - verification
+  - anchor-graph
+  - doi
+  - cli
+  - formalization-audit
+  - reproducibility
