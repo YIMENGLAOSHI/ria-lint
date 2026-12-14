@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ria-lint, please cite it as below. Concept DOI resolves to the latest version."
 title: "ria-lint — RIA L0 verified-anchor graph query tool & claim linter"
-version: 0.4.0
+version: 0.5.0
 doi: 10.5281/zenodo.25180762
 date-released: 2026-12-14
 repository-code: "https://github.com/yimeng2026/ria-lint"
