@@ -110,6 +110,25 @@ class CliBehavior(unittest.TestCase):
         self.assertEqual(sorted(f["judgment"] for f in flags),
                          ["RIA-J-LICENSE", "RIA-J-SHADOWDEF"])
 
+    def test_lint_receipt_then_verify_roundtrip(self):
+        import tempfile, os, json as _json
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "r.json")
+        _json.dump({"id": "REC1", "product": "p", "release": {"claims_open": False},
+                    "claims": [], "shadow_definition": {"present": True, "declared": False}},
+                   open(p, "w", encoding="utf-8"))
+        rc, out = run_cli(["--json", "lint", "--receipt", p])
+        self.assertEqual(rc, 1)  # has a flag
+        r = _json.loads(out)[p]["receipt"]
+        self.assertEqual(len(r["core_sha256"]), 64)
+        self.assertEqual(r["judgments_applied"], ["RIA-J-SHADOWDEF"])
+        # write & verify-receipt round trip
+        rp = os.path.join(d, "out.json")
+        _json.dump({p: {"id": "REC1", "receipt": r}}, open(rp, "w", encoding="utf-8"))
+        rc2, out2 = run_cli(["--json", "verify-receipt", rp])
+        self.assertEqual(rc2, 0)
+        self.assertTrue(_json.loads(out2)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

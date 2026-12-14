@@ -37,8 +37,35 @@ ria-lint list [--group G] [--kind K]
 ria-lint meta                      # mirror provenance (sha256, node_count, source, mirrored_at)
 ria-lint verify                    # recompute mirror sha256 & check integrity (offline; exit 1 on tamper)
 ria-lint lint FILE...             # run 10 deterministic judgments on claim-record JSON (exit 1 if any flag)
+ria-lint lint --receipt FILE...   # wrap flags in a reproducible audit receipt (content-hashed provenance)
+ria-lint verify-receipt FILE      # recompute receipt core hash & check for graph/criteria drift
 ria-lint criteria                  # list bundled judgment specs (source/sha256/count)
 ```
+
+## Reproducible audit receipts
+
+`lint --receipt` emits a deterministic core (sorted flags + engine version + graph/criteria
+sha256 + node/judgment counts) hashed to `core_sha256`. Anyone with the same claim record,
+anchor graph and criteria version can byte-reproduce the same hash — so a finding can be cited
+as *"flags X under receipt `core_sha256=abc…` (anchors=… criteria=…)"* rather than a bare
+assertion. `verify-receipt` recomputes the hash and additionally flags **drift** if the
+bundled graph/criteria no longer match the receipt's provenance.
+
+```
+$ ria-lint --json lint --receipt claim.json
+{"claim.json": {"id": "CLAIM-LK99-2023", "receipt": {
+   "flags": [{"judgment": "RIA-J-SHADOWDEF", ...}], "flag_count": 1,
+   "engine": "ria-lint", "engine_version": "0.5.0",
+   "judgments_applied": ["RIA-J-SHADOWDEF"],
+   "provenance": {"anchors_sha256": "982bef91...", "criteria_sha256": "c7ef6f5b...", "node_count": 40},
+   "core_sha256": "dcc9d180..."}}}
+```
+
+Python API: `ria_lint.build_receipt(flags, record_id=..., provenance=...)` /
+`ria_lint.verify_receipt(receipt, recompute_provenance=ria_lint.provenance_bundled)`.
+Callers (materials-ria-audit, evidence-schema) inject their own graph provenance so the receipt
+reflects the **authoritative** mirrors.
+
 
 Global flag `--json` for machine-readable output:
 

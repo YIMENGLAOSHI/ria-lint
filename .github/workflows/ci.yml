@@ -42,5 +42,14 @@ jobs:
           json.dump(rec, open(p, "w", encoding="utf-8"))
           rc = subprocess.run(["ria-lint", "lint", p], capture_output=True).returncode
           assert rc == 1, "expected flags for shadow+license, got rc=%d" % rc
-          print("lint flags detected (rc=1) OK")
+          # receipt round-trip: produce then verify, and determinism
+          rp = subprocess.run(["ria-lint", "--json", "lint", "--receipt", p],
+                              capture_output=True, text=True)
+          assert rp.returncode == 1
+          r = json.loads(rp.stdout)[p]["receipt"]
+          out = os.path.join(d, "out.json"); json.dump({p: {"receipt": r}}, open(out, "w"))
+          v = subprocess.run(["ria-lint", "--json", "verify-receipt", out],
+                             capture_output=True, text=True)
+          assert json.loads(v.stdout)["ok"], "verify-receipt failed"
+          print("lint flags + receipt round-trip OK (core=%s)" % r["core_sha256"][:12])
           PY

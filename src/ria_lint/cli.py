@@ -20,6 +20,7 @@ import os
 import sys
 
 from . import __version__, graph, lint
+from . import receipt as receipt_mod
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_data")
 
@@ -82,7 +83,11 @@ def main(argv=None):
     sub.add_parser("verify", help="recompute mirror sha256 and check integrity (offline)")
     plt = sub.add_parser("lint", help="run deterministic judgments on claim record JSON file(s)")
     plt.add_argument("files", nargs="+")
+    plt.add_argument("--receipt", action="store_true",
+                     help="wrap flags in a reproducible audit receipt (content-hashed provenance)")
     sub.add_parser("criteria", help="list bundled criteria specs (source/sha/count)")
+    pvr = sub.add_parser("verify-receipt", help="recompute a receipt's core hash & check drift")
+    pvr.add_argument("file")
 
     ns = p.parse_args(argv)
     as_json = ns.json
@@ -171,15 +176,72 @@ def main(argv=None):
                 print(f"ERROR {path}: {e}", file=sys.stderr); return 4
             flags = lint.audit(rec)
             total_flags += len(flags)
-            results[path] = {"id": rec.get("id"), "flags": flags}
-            if not as_json:
-                head = f"[{rec.get('id', os.path.basename(path))}] flags={len(flags)}"
-                print(head)
-                for f in flags:
-                    print(f"  {f['judgment']}  {f['detail']}")
+            if getattr(ns, "receipt", False):
+                r = receipt_mod.build_receipt(
+                    flags, record_id=rec.get("id"), product=rec.get("product"),
+                    judgments_applied=[f["judgment"] for f in flags])
+                results[path] = {"id": rec.get("id"), "receipt": r}
+                if not as_json:
+                    print(f"[{rec.get('id', os.path.basename(path))}] "
+                          f"flags={r['flag_count']} core_sha256={r['core_sha256'][:16]}")
+                    print(f"  engine=ria-lint {r['engine_version']} "
+                          f"anchors_sha256={(r['provenance'].get('anchors_sha256') or '')[:12]} "
+                          f"criteria_sha256={(r['provenance'].get('criteria_sha256') or '')[:12]}")
+            else:
+                results[path] = {"id": rec.get("id"), "flags": flags}
+                if not as_json:
+                    print(f"[{rec.get('id', os.path.basename(path))}] flags={len(flags)}")
+                    for f in flags:
+                        print(f"  {f['judgment']}  {f['detail']}")
         if as_json:
             print(json.dumps(results, ensure_ascii=False))
         return 1 if total_flags else 0
+
+    if ns.cmd == "verify-receipt":
+        try:
+            obj = json.load(open(ns.file, encoding="utf-8"))
+        except Exception as e:
+            print(f"ERROR {ns.file}: {e}", file=sys.stderr); return 4
+
+        def _extract(o):
+            if isinstance(o, dict):
+                if "core_sha256" in o:
+                    return [o]
+                if "receipt" in o and isinstance(o["receipt"], dict):
+                    return [_extract_receipt(o["receipt"])]
+                out = []
+                for v in o.values():
+                    out.extend(_extract(v))
+                return out
+            if isinstance(o, list):
+                res = []
+                for v in o:
+                    res.extend(_extract(v))
+                return res
+            return []
+
+        def _extract_receipt(r):
+            return r
+
+        receipts = _extract(obj)
+        if not receipts:
+            print("NO_RECEIPT_FOUND", file=sys.stderr); return 4
+        all_ok = True
+        results = []
+        for r in receipts:
+            res = receipt_mod.verify_receipt(r, recompute_provenance=receipt_mod.provenance_bundled)
+            all_ok = all_ok and res["ok"]
+            results.append({"record_id": r.get("record_id"), "core_sha256": r.get("core_sha256"), **res})
+        if as_json:
+            print(json.dumps({"ok": all_ok, "receipts": results}, ensure_ascii=False))
+        else:
+            for x in results:
+                tag = "OK" if x["ok"] else "FAIL"
+                print(f"[{tag}] {x.get('record_id')} {str(x.get('core_sha256'))[:16]}")
+                for it in x.get("issues", []):
+                    print("   ! " + it)
+            print(f"{len(receipts)} receipt(s) verified, all_ok={all_ok}")
+        return 0 if all_ok else 1
 
     return 2
 

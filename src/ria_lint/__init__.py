@@ -8,9 +8,13 @@ current mirror provenance (sha256 + fetch timestamp). Verified/http_status/check
 fields on url/doi nodes are machine-set by `tools/recheck.py` in the upstream repo,
 never hand-authored (generate-don't-author).
 """
+__version__ = "0.5.0"
+
 from .graph import resolve, find, list_nodes, graph_meta, verify_integrity
 from .lint import audit, JUDGMENTS, NON_ANCHOR_JUDGMENTS, anchor_existence_check
+from .receipt import build_receipt, verify_receipt, provenance_bundled, sha_obj, sha_array
 
 __all__ = ["resolve", "find", "list_nodes", "graph_meta", "verify_integrity",
-           "audit", "JUDGMENTS", "NON_ANCHOR_JUDGMENTS", "anchor_existence_check", "__version__"]
-__version__ = "0.4.0"
+           "audit", "JUDGMENTS", "NON_ANCHOR_JUDGMENTS", "anchor_existence_check",
+           "build_receipt", "verify_receipt", "provenance_bundled", "sha_obj", "sha_array",
+           "__version__"]
