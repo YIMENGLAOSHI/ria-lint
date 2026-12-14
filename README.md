@@ -13,16 +13,19 @@ This package ships a mirror synced weekly by CI, with provenance (source + sha25
 ## Install
 
 ```
-pip install git+https://github.com/yimeng2026/ria-lint.git
+pip install ria-lint
 ```
 
-No runtime dependencies; Python 3.9+; standard library only.
+Available on PyPI (v0.4.0+). No runtime dependencies; Python 3.9+; standard library only.
 
-> Once published on PyPI: `pip install ria-lint` (name reserved — publish is wired via
-> `.github/workflows/publish.yml` using **trusted publishing / OIDC**, no token stored on
-> GitHub). Enable it by creating the `ria-lint` project on PyPI and adding a trusted
-> publisher for repo `yimeng2026/ria-lint`, workflow `publish.yml`, environment `pypi`;
-> then cutting a GitHub release publishes it automatically.
+For a specific version pin (recommended for reproducible audits):
+
+```
+pip install "ria-lint==0.4.0"
+```
+
+Future versions are published automatically by `.github/workflows/publish.yml` (PyPI Trusted
+Publishing / OIDC) whenever a GitHub release is cut.
 
 
 ## CLI
