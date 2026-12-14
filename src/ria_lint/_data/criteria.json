@@ -3,7 +3,7 @@
  "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/criteria.json",
  "criteria_sha256": "c7ef6f5b952105923d581b28da728628dd2f052c77b8fb57c4234972b4fbc018",
  "judgment_count": 10,
- "mirrored_at": "2026-12-14T18:31:25",
+ "mirrored_at": "2026-12-14T19:01:56",
  "version": "0.1",
  "note": "派生镜像,勿手改。权威源 materials-ria-audit。",
  "payload": {

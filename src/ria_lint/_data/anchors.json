@@ -1,11 +1,11 @@
 {
  "mirror_of": "materials-ria-audit/registry/anchors.json",
  "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/anchors.json",
- "anchors_sha256": "1059dc002e601a6fc53823c2b90705de96d282baa3e6372a497853bd503f87a4",
- "node_count": 46,
- "mirrored_at": "2026-12-14T18:31:24",
- "version": "0.3",
- "schema_version": "0.4",
+ "anchors_sha256": "c77f1e42cbd187eee9573adb13fb5fe88853dc23a6708b809c1c263613ea06ff",
+ "node_count": 50,
+ "mirrored_at": "2026-12-14T19:01:56",
+ "version": "0.4",
+ "schema_version": "0.5",
  "recheck_policy": "url/doi 节点默认 180 天重验; 过期(checked_at+recheck_after<今天)在 anchor_lookup 中标 stale。metric/axiom/commit/finding 节点随被审对象变更而重算。",
  "note": "派生镜像，勿手改。权威源 materials-ria-audit（该仓 tools/recheck.py 每月复验 url/doi）；重跑 scripts/sync_anchor.py 刷新。",
  "anchors": [
@@ -688,7 +688,88 @@
    "http_status": null,
    "checked_at": "2026-12-14T00:00:00",
    "recheck_after": null,
+   "supersedes": null,
+   "depends_on": [
+    "10.1038/nature16522",
+    "10.1038/s41567-021-01198-z",
+    "10.1038/s41524-025-01725-z"
+   ]
+  },
+  {
+   "id": "vcav-nbse2-2026",
+   "group": "Vacuum/Cavity SC",
+   "kind": "doi",
+   "value": "10.1038/s41586-026-11037-x",
+   "doi": "10.1038/s41586-026-11037-x",
+   "url": "https://doi.org/10.1038/s41586-026-11037-x",
+   "source": "Wang et al., Nature (2026) — NbSe2 太赫兹暗腔, 同片腔内外对照",
+   "conclusion": "真空/腔增强超导 主张-证据核验: 'Evidence for vacuum-enhanced superconductivity'; ΔTc+5.4%/ΔJc~30%/ΔHc>60% 近Tc, 共振峰依赖腔频; 标题即Evidence+机制推断已披露 → 无缺陷；flags=none(已披露)",
+   "verification_method": "ria-lint 12判据 audit + build_receipt(core_sha256)；锚点 url_verify 机器核验",
+   "audit_flags": [],
+   "audit_core_sha256": "eb46980bb0c7ad56f182b3218173f32472ff74db5f8b1fe2a15afcfc6396c8d4",
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T18:47:56",
+   "recheck_after": null,
    "supersedes": null
+  },
+  {
+   "id": "vcav-rb3c60-2025",
+   "group": "Vacuum/Cavity SC",
+   "kind": "doi",
+   "value": "10.1063/5.0231202",
+   "doi": "10.1063/5.0231202",
+   "url": "https://doi.org/10.1063/5.0231202",
+   "source": "Thomas et al., J.Chem.Phys.162,134701 (2025; arXiv:1911.01459 2019) — Rb3C60 VSC/SQUID",
+   "conclusion": "真空/腔增强超导 主张-证据核验: SQUID下 Rb3C60 VSC 使 Tc 30→45K 且显示明确迈斯纳; 自报统计(70%样品) → 在先实验, 无缺陷；flags=none(已披露)",
+   "verification_method": "ria-lint 12判据 audit + build_receipt(core_sha256)；锚点 url_verify 机器核验",
+   "audit_flags": [],
+   "audit_core_sha256": "3e799c7e9eab5f1ee703c8b22eb743884d913f0ef74fe50a2de2d45f8729d805",
+   "verified": true,
+   "http_status": 403,
+   "checked_at": "2026-12-14T18:48:00",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "vcav-sentef-2019",
+   "group": "Vacuum/Cavity SC",
+   "kind": "doi",
+   "value": "10.1126/sciadv.aau6969",
+   "doi": "10.1126/sciadv.aau6969",
+   "url": "https://doi.org/10.1126/sciadv.aau6969",
+   "source": "Sentef et al., Sci.Adv.5,eaau6969 (2019) — 腔QED 增强常规超导(理论)",
+   "conclusion": "真空/腔增强超导 主张-证据核验: 理论: 腔模重整 e-ph 谱权重可增强超导; 可复算+讨论限制 → 无缺陷；flags=none(已披露)",
+   "verification_method": "ria-lint 12判据 audit + build_receipt(core_sha256)；锚点 url_verify 机器核验",
+   "audit_flags": [],
+   "audit_core_sha256": "265b49fb0aab6426fe467689c3b56e692384aa8cdf78c01a099651778e861226",
+   "verified": true,
+   "http_status": 403,
+   "checked_at": "2026-12-14T18:48:01",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "vcav-news-overclaim-audit",
+   "group": "Vacuum/Cavity SC",
+   "kind": "finding",
+   "value": "二次传播核验: 机构新闻稿 '首次实现/观测真空涨落增强超导'",
+   "source": "USTC/SJTU 官方通稿 + 央视/新华社/163/知乎 转载 (2026-08); 对照 Nature s41586-026-11037-x",
+   "conclusion": "flags=1: RIA-J-SHADOWDEF — 把论文 'Evidence' 级结果+选择性引用, 包装为 '首次实现'; 未披露在先实验 Thomas 2025/2019 Rb3C60 Tc 30→45K 且已观测迈斯纳(arXiv:1911.01459)。论文本身合规, 缺陷在二次传播的新颖性外溢(priority-laundering)。",
+   "verification_method": "ria-lint audit + build_receipt; 锚点 Nature/JCP DOI url_verify",
+   "audit_flags": [
+    "RIA-J-SHADOWDEF"
+   ],
+   "audit_core_sha256": "877f09895e97b0dced91ed5b4e6a8200c0b84cd98ac0bb8fab2849a268424e51",
+   "verified": true,
+   "http_status": null,
+   "checked_at": "2026-12-14T00:00:00",
+   "recheck_after": null,
+   "supersedes": null,
+   "depends_on": [
+    "10.1038/s41586-026-11037-x",
+    "10.1063/5.0231202"
+   ]
   }
  ]
 }
