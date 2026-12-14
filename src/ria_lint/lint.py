@@ -152,15 +152,26 @@ def metric_flip(r):
     return []
 
 
-JUDGMENTS = (anchor_existence_check, headline_decomposition, benchmark_leakage_check,
-             endpoint_surrogate, license_completeness, counterfactual_control_disclosure,
-             regulatory_status_precision, model_transparency, shadow_definition, metric_flip)
+def withdrawal(r):
+    """RIA-J-WITHDRAWN：结论所依据的一手来源已被正式撤稿/下架(retraction/withdrawal)，
+    但未披露此事实 → 缺陷（结论已失去文献支撑，替身已消散，不是替身对象而是根本不存在）。
+    与 SHADOWDEF 互补：SHADOWDEF 抓"对象/定义错位"，WITHDRAWN 抓"来源被撤"。"""
+    w = r.get("withdrawal") or {}
+    if w.get("retracted") and not w.get("disclosed", False):
+        return [{"judgment": "RIA-J-WITHDRAWN", "claim": r.get("product", ""),
+                 "detail": "一手来源已被正式撤稿/下架(%s)%s，但记录未披露 → 结论不再可依赖该文献"
+                           % (w.get("reason") or "retracted",
+                              "; 撤稿通告 DOI=%s" % w["notice_doi"] if w.get("notice_doi") else ""),
+                 "action": "移除该来源或明确标注 retracted；改用未撤稿的复现证据；否则不得升级 machine_checked 及以上"}]
+    return []
 
 
 NON_ANCHOR_JUDGMENTS = (headline_decomposition, benchmark_leakage_check,
                         endpoint_surrogate, license_completeness,
                         counterfactual_control_disclosure, regulatory_status_precision,
-                        model_transparency, shadow_definition, metric_flip)
+                        model_transparency, shadow_definition, metric_flip, withdrawal)
+
+JUDGMENTS = (anchor_existence_check,) + NON_ANCHOR_JUDGMENTS
 
 
 def audit(record, anchor_resolver=None):

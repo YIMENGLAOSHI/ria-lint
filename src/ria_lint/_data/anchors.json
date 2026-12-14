@@ -1,11 +1,11 @@
 {
  "mirror_of": "materials-ria-audit/registry/anchors.json",
  "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/anchors.json",
- "anchors_sha256": "191af070ca7858635b8c1d4e5ab4456602084281a179436987c1209cc3c224a4",
- "node_count": 53,
- "mirrored_at": "2026-12-14T19:26:45",
- "version": "0.5",
- "schema_version": "0.6",
+ "anchors_sha256": "dbb97344e3e3284182aae49ada87199f6e5b00e67af130ff54c948b84ecdca99",
+ "node_count": 61,
+ "mirrored_at": "2026-12-14T21:08:34",
+ "version": "0.6",
+ "schema_version": "0.7",
  "recheck_policy": "url/doi 节点默认 180 天重验; 过期(checked_at+recheck_after<今天)在 anchor_lookup 中标 stale。metric/axiom/commit/finding 节点随被审对象变更而重算。",
  "note": "派生镜像，勿手改。权威源 materials-ria-audit（该仓 tools/recheck.py 每月复验 url/doi）；重跑 scripts/sync_anchor.py 刷新。",
  "anchors": [
@@ -828,6 +828,165 @@
     "10.1038/nphys1364",
     "10.1038/nature05131"
    ]
+  },
+  {
+   "id": "retract-schon-2001",
+   "group": "Retracted SC Claims",
+   "kind": "doi",
+   "value": "10.1038/35065565",
+   "doi": "10.1038/35065565",
+   "url": "https://doi.org/10.1038/35065565",
+   "source": "Schön et al., Nature 409, 189 (2001) — Gate-induced superconductivity in solution-processed organic polymer film",
+   "conclusion": "场效应门控诱导有机聚合物'超导'; Nature 于 2003 正式撤稿(notice DOI 10.1038/nature01465, 因测量数据可靠性)。本节点记录该撤稿事实(已披露)。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [
+    "RIA-J-WITHDRAWN(disclosed)"
+   ],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T20:59:44",
+   "recheck_after": null,
+   "supersedes": null,
+   "withdrawal": {
+    "retracted": true,
+    "disclosed": true,
+    "notice_doi": "10.1038/nature01465"
+   }
+  },
+  {
+   "id": "retract-schon-notice-2003",
+   "group": "Retracted SC Claims",
+   "kind": "doi",
+   "value": "10.1038/nature01465",
+   "doi": "10.1038/nature01465",
+   "url": "https://doi.org/10.1038/nature01465",
+   "source": "Nature Retraction Notice (2003) — retraction of Schön et al. 2001 (gate-induced polymer superconductivity)",
+   "conclusion": "官方撤稿通告; 作为 Schön 2001 撤稿状态的机器可核验一手锚点。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:04",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "gate-cui-2019",
+   "group": "Ionic/Proton Gating SC",
+   "kind": "doi",
+   "value": "10.1088/0256-307X/36/7/077401",
+   "doi": "10.1088/0256-307X/36/7/077401",
+   "url": "https://doi.org/10.1088/0256-307X/36/7/077401",
+   "source": "Cui et al., Chin. Phys. Lett. 36, 077401 (2019) — Ionic-liquid-gating induced protonation & superconductivity in FeSe/FeSe0.93S0.07/ZrNCl/1T-TaS2/Bi2Se3",
+   "conclusion": "离子液体门控质子化诱导出超导转变; 非撤稿论文(严格意义的离子液体门控案例, 与 Schön 有机FET 区分)。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:06",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "lk99-levitation-2023",
+   "group": "LK-99",
+   "kind": "doi",
+   "value": "10.48550/arXiv.2307.12037",
+   "doi": "10.48550/arXiv.2307.12037",
+   "url": "https://doi.org/10.48550/arXiv.2307.12037",
+   "source": "Lee et al., arXiv:2307.12037 (2023) — Pb10-xCux(PO4)6O showing levitation at RT/AP and mechanism",
+   "conclusion": "LK-99 第二篇(悬浮+机制), 属铜掺杂铅磷灰石, 不是金属氢化物; 与 lk99-claim-arxiv(2307.12008) 并列。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:09",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "lk99-zhu-matter-2023",
+   "group": "LK-99",
+   "kind": "doi",
+   "value": "10.1016/j.matt.2023.11.001",
+   "doi": "10.1016/j.matt.2023.11.001",
+   "url": "https://doi.org/10.1016/j.matt.2023.11.001",
+   "source": "Zhu et al., Matter (2023) DOI 10.1016/j.matt.2023.11.001 — First-order transition in LK-99 containing Cu2S",
+   "conclusion": "指出 LK-99 中 Cu2S 一级结构相变可解释超导样电阻变化, 未观察到零电阻 → LK-99 SHADOWDEF 的又一手复现否定锚点。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:12",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "retract-lunh-2023",
+   "group": "Retracted SC Claims",
+   "kind": "doi",
+   "value": "10.1038/s41586-023-05742-0",
+   "doi": "10.1038/s41586-023-05742-0",
+   "url": "https://doi.org/10.1038/s41586-023-05742-0",
+   "source": "Dasenbrock-Gammon et al., Nature 617, 716 (2023) — Evidence of near-ambient superconductivity in N-doped lutetium hydride (294K, 10kbar)",
+   "conclusion": "氮掺杂镥氢化物'近常压室温超导'; Nature 2023-11 正式撤稿(notice DOI 10.1038/s41586-023-06774-2)。本节点记录撤稿事实(已披露)。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [
+    "RIA-J-WITHDRAWN(disclosed)"
+   ],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:16",
+   "recheck_after": null,
+   "supersedes": null,
+   "withdrawal": {
+    "retracted": true,
+    "disclosed": true,
+    "notice_doi": "10.1038/s41586-023-06774-2"
+   }
+  },
+  {
+   "id": "retract-lunh-notice-2023",
+   "group": "Retracted SC Claims",
+   "kind": "doi",
+   "value": "10.1038/s41586-023-06774-2",
+   "doi": "10.1038/s41586-023-06774-2",
+   "url": "https://doi.org/10.1038/s41586-023-06774-2",
+   "source": "Nature Retraction Notice (2023) — retraction of Dasenbrock-Gammon et al. 2023 Lu-N-H",
+   "conclusion": "官方撤稿通告; 作为 Lu-N-H 撤稿状态的机器可核验一手锚点。",
+   "verification_method": "url_verify 机器核验 + Crossref 标题核对; ria-lint flags",
+   "audit_flags": [],
+   "verified": true,
+   "http_status": 200,
+   "checked_at": "2026-12-14T21:00:22",
+   "recheck_after": null,
+   "supersedes": null
+  },
+  {
+   "id": "retract-uncited-retraction-audit",
+   "group": "Retracted SC Claims",
+   "kind": "finding",
+   "value": "核验: 若某综述/榜单/新闻仍以 Schön 2001 或 Lu-N-H 2023 为据声称门控/氢化物超导, 而未标注其已撤稿",
+   "source": "对照 10.1038/nature01465 + 10.1038/s41586-023-06774-2 两条官方撤稿通告",
+   "conclusion": "flags=1: RIA-J-WITHDRAWN — 一手来源已被正式撤稿但未披露, 结论不再可依赖该文献; 应改用未撤稿复现证据或显式标注 retracted",
+   "verification_method": "ria-lint RIA-J-WITHDRAWN(新增判据) + withdrawal 字段 + url_verify 通告锚点",
+   "withdrawal": {
+    "retracted": true,
+    "disclosed": false,
+    "reason": "Schön 2001 与 Lu-N-H 2023 均已被 Nature 正式撤稿"
+   },
+   "audit_flags": [
+    "RIA-J-WITHDRAWN"
+   ],
+   "depends_on": [
+    "10.1038/35065565",
+    "10.1038/s41586-023-05742-0"
+   ],
+   "verified": true,
+   "http_status": null,
+   "checked_at": "2026-12-14T00:00:00",
+   "recheck_after": null,
+   "supersedes": null
   }
  ]
 }

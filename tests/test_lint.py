@@ -112,8 +112,26 @@ class LintBehavior(unittest.TestCase):
                                           lint.audit(rec, anchor_resolver=lambda a: True)])
 
     def test_non_anchor_judgments_count(self):
-        self.assertEqual(len(lint.NON_ANCHOR_JUDGMENTS), 9)
-        self.assertEqual(len(lint.JUDGMENTS), 10)
+        self.assertEqual(len(lint.NON_ANCHOR_JUDGMENTS), 10)
+        self.assertEqual(len(lint.JUDGMENTS), 11)
+
+    # ---------------- RIA-J-WITHDRAWN ----------------
+    def test_withdrawn_retracted_undeclared_fires(self):
+        rec = {"id": "x", "product": "gate-induced polymer SC (Schön 2001)", "release": {"claims_open": False},
+               "claims": [], "withdrawal": {"retracted": True, "disclosed": False,
+                                           "notice_doi": "10.1038/nature01465", "reason": "Nature 2003 撤稿"}}
+        self.assertIn("RIA-J-WITHDRAWN", [f["judgment"] for f in lint.audit(rec)])
+
+    def test_withdrawn_retracted_disclosed_passes(self):
+        rec = {"id": "x", "product": "Schön 2001", "release": {"claims_open": False},
+               "claims": [], "withdrawal": {"retracted": True, "disclosed": True,
+                                            "notice_doi": "10.1038/nature01465"}}
+        self.assertNotIn("RIA-J-WITHDRAWN", [f["judgment"] for f in lint.audit(rec)])
+
+    def test_withdrawn_not_retracted_passes(self):
+        rec = {"id": "x", "product": "Cui 2019 protonation SC", "release": {"claims_open": False},
+               "claims": [], "withdrawal": {"retracted": False}}
+        self.assertNotIn("RIA-J-WITHDRAWN", [f["judgment"] for f in lint.audit(rec)])
 
 
 if __name__ == "__main__":

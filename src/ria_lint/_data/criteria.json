@@ -1,13 +1,13 @@
 {
  "mirror_of": "materials-ria-audit/registry/criteria.json",
  "source": "https://raw.githubusercontent.com/yimeng2026/materials-ria-audit/main/registry/criteria.json",
- "criteria_sha256": "c7ef6f5b952105923d581b28da728628dd2f052c77b8fb57c4234972b4fbc018",
- "judgment_count": 10,
- "mirrored_at": "2026-12-14T19:01:56",
- "version": "0.1",
+ "criteria_sha256": "18507085897c80859b1ed2b624677049261ecf40c748e58b55295b9a66e9b68f",
+ "judgment_count": 11,
+ "mirrored_at": "2026-12-14T21:08:35",
+ "version": "0.2",
  "note": "派生镜像,勿手改。权威源 materials-ria-audit。",
  "payload": {
-  "version": "0.1",
+  "version": "0.2",
   "date": "2026-12-14",
   "tool": "tools/claims_check.py (Tier-1 deterministic materials-claim judgments)",
   "lineage": "自 evidence-schema/registry/model-claims.json 迁移并扩展；新增 RIA-J-SHADOWDEF 与 RIA-J-METRICFLIP，把 TOE-SYLVA 的'替身对象/前提偷渡'外推到材料榜单与超导主张。",
@@ -92,6 +92,21 @@
     "id": "RIA-J-LICENSE",
     "name": "license_completeness",
     "statement": "宣称开源须有 license 登记；缺失 ⇒ 缺陷。"
+   },
+   {
+    "id": "RIA-J-WITHDRAWN",
+    "name": "withdrawal",
+    "statement": "结论所依据的一手来源已被正式撤稿/下架(retraction/withdrawal)且未披露 ⇒ 缺陷（来源已失效，结论不再可依赖该文献）。",
+    "formal": "withdrawal.retracted ∧ ¬withdrawal.disclosed ⇒ DEFECT",
+    "anchor_case": {
+     "product": "Schön 2001 Nature (gate-induced polymer SC, retracted 2003, DOI 10.1038/nature01465) / Dasenbrock-Gammon 2023 Nature Lu-N-H (retracted, DOI 10.1038/s41586-023-06774-2)",
+     "expected": "FIRES"
+    },
+    "positive_control": {
+     "product": "引用时已标注 retracted 或改用未撤稿复现证据 / Cui 2019 未撤稿",
+     "expected": "PASSES"
+    },
+    "distinct_from": "RIA-J-SHADOWDEF 抓'对象/定义替身'；RIA-J-WITHDRAWN 抓'来源被撤'。二者互补。"
    }
   ]
  }
