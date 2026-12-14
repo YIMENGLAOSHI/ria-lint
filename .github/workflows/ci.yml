@@ -27,6 +27,7 @@ jobs:
       - name: CLI smoke (offline)
         run: |
           ria-lint meta
+          ria-lint verify
           ria-lint criteria | tail -1
           ria-lint resolve https://arxiv.org/abs/2307.12008
           ria-lint find matbench | head -5

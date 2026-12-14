@@ -25,6 +25,7 @@ ria-lint resolve <URL or DOI>      # exact match; 200/verified → exit 0, miss 
 ria-lint find <QUERY>              # substring across value/url/doi/id/group/conclusion/source
 ria-lint list [--group G] [--kind K]
 ria-lint meta                      # mirror provenance (sha256, node_count, source, mirrored_at)
+ria-lint verify                    # recompute mirror sha256 & check integrity (offline; exit 1 on tamper)
 ria-lint lint FILE...             # run 10 deterministic judgments on claim-record JSON (exit 1 if any flag)
 ria-lint criteria                  # list bundled judgment specs (source/sha256/count)
 ```
@@ -70,7 +71,19 @@ ria_lint.graph_meta()
 
 ria_lint.audit(record)      # run the 10 deterministic judgments on a claim-record dict
 # -> [{"judgment": "RIA-J-SHADOWDEF", "claim": ..., "detail": ..., "action": ...}, ...]
+
+v = ria_lint.verify_integrity()   # recompute sha256 over bundled mirrors vs recorded provenance
+# v['ok'] True → mirrors untampered; v['anchors_ok']/v['criteria_ok']/v['structural_ok']
 ```
+
+## Supply-chain integrity (self-verifying)
+
+`verify` / `verify_integrity()` recomputes the sha256 over the bundled `anchors.json` and
+`criteria.json` payloads and compares to the hashes recorded at sync time. This makes the
+*generate-don't-author* property **machine-checkable at the consumer**: if a mirror is
+tampered with, hand-edited, or truncated after sync (so its content no longer hashes to the
+sha256 it claims), `ria-lint verify` exits non-zero instead of silently serving misattributed
+data. Fully offline. CI runs `verify` on every build.
 
 Returned dicts are copies — safe to mutate locally, no state leak.
 

@@ -25,6 +25,11 @@ jobs:
         if: steps.drift.outputs.rc == '3'
         run: |
           python scripts/sync_anchor.py
+      - name: verify integrity of refreshed mirror
+        if: steps.drift.outputs.rc == '3'
+        run: |
+          pip install -e . --quiet
+          ria-lint verify
       - name: open PR if changed
         if: steps.drift.outputs.rc == '3'
         uses: peter-evans/create-pull-request@v6

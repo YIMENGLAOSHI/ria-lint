@@ -79,6 +79,7 @@ def main(argv=None):
     pl.add_argument("--group")
     pl.add_argument("--kind")
     sub.add_parser("meta", help="mirror provenance (source/sha256/count)")
+    sub.add_parser("verify", help="recompute mirror sha256 and check integrity (offline)")
     plt = sub.add_parser("lint", help="run deterministic judgments on claim record JSON file(s)")
     plt.add_argument("files", nargs="+")
     sub.add_parser("criteria", help="list bundled criteria specs (source/sha/count)")
@@ -125,6 +126,24 @@ def main(argv=None):
             for k, v in m.items():
                 print(f"{k}: {v}")
         return 0
+
+    if ns.cmd == "verify":
+        v = graph.verify_integrity()
+        if as_json:
+            print(json.dumps(v, ensure_ascii=False))
+        else:
+            print("anchor mirror : %s (%s nodes, sha256=%s)" % (
+                "OK" if v["anchors_ok"] else "FAIL",
+                v["node_count"], (v["anchors_actual"] or "")[:12]))
+            if v["criteria_ok"] is not None:
+                print("criteria mirror: %s (%s judgments, sha256=%s)" % (
+                    "OK" if v["criteria_ok"] else "FAIL",
+                    v["judgment_count"], (v["criteria_actual"] or "")[:12]))
+            print("structural    : %s" % ("OK" if v["structural_ok"] else "FAIL"))
+            for it in v["issues"]:
+                print("  ! " + it)
+            print("INTEGRITY %s" % ("VERIFIED" if v["ok"] else "FAILED"))
+        return 0 if v["ok"] else 1
 
     if ns.cmd == "criteria":
         try:

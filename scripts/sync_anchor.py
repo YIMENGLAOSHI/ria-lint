@@ -125,6 +125,19 @@ def main(argv=None):
     if cmirror:
         json.dump(cmirror, open(CRIT_MIRROR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(f"synced {cmirror['judgment_count']} criteria | sha256={cmirror['criteria_sha256'][:12]}")
+    # self-verify: re-read what we just wrote and confirm content hashes to recorded sha
+    import sys as _s
+    _s.path.insert(0, os.path.join(HERE, "..", "src"))
+    try:
+        from ria_lint.graph import verify_integrity
+        v = verify_integrity()
+        if not v["ok"]:
+            sys.stderr.write("INTEGRITY CHECK FAILED after sync: %s\n" % "; ".join(v["issues"]))
+            return 1
+        print("integrity: VERIFIED (anchors=%s nodes, criteria=%s judgments)"
+              % (v["node_count"], v["judgment_count"]))
+    except Exception as e:
+        sys.stderr.write("integrity self-check skipped: %s\n" % e)
     return 0
 
 
