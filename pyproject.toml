@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ria-lint"
-version = "0.3.0"
+version = "0.4.0"
 description = "Read-only query tool for the RIA L0 verified-anchor graph (Research Integrity Assessment)."
 readme = "README.md"
 requires-python = ">=3.9"

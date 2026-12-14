@@ -98,6 +98,23 @@ class LintBehavior(unittest.TestCase):
         rec = {"id": "x", "product": "p", "release": {"claims_open": False}, "claims": []}
         self.assertEqual(lint.audit(rec), [])
 
+    def test_anchor_resolver_injection(self):
+        # 调用方注入自己的回查: verified=None 时由 resolver 决定
+        rec = {"id": "x", "product": "p", "release": {"claims_open": False}, "claims": [],
+               "anchors": [{"kind": "url", "value": "u", "url": "http://x", "verified": None}]}
+        # resolver 说 False → 触发 ANCHOR 且标注"据 L0 图谱"
+        flags = lint.audit(rec, anchor_resolver=lambda a: False)
+        an = [f for f in flags if f["judgment"] == "RIA-J-ANCHOR"]
+        self.assertEqual(len(an), 1)
+        self.assertIn("据 L0 图谱", an[0]["detail"])
+        # resolver 说 True → 不触发
+        self.assertNotIn("RIA-J-ANCHOR", [f["judgment"] for f in
+                                          lint.audit(rec, anchor_resolver=lambda a: True)])
+
+    def test_non_anchor_judgments_count(self):
+        self.assertEqual(len(lint.NON_ANCHOR_JUDGMENTS), 9)
+        self.assertEqual(len(lint.JUDGMENTS), 10)
+
 
 if __name__ == "__main__":
     unittest.main()

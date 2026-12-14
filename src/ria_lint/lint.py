@@ -29,13 +29,14 @@ def _graph_status(a):
     return g.get("verified") if g else None
 
 
-def anchor_existence_check(r):
+def anchor_existence_check(r, resolver=None):
+    resolver = resolver or _graph_status
     out = []
     for a in r.get("anchors", []):
         v = a.get("verified")
         via_graph = False
         if v is None:
-            v = _graph_status(a)
+            v = resolver(a)
             via_graph = v is not None
         if v is False:
             out.append({"judgment": "RIA-J-ANCHOR", "claim": a.get("kind", "anchor"),
@@ -156,9 +157,21 @@ JUDGMENTS = (anchor_existence_check, headline_decomposition, benchmark_leakage_c
              regulatory_status_precision, model_transparency, shadow_definition, metric_flip)
 
 
-def audit(record):
-    """Run all deterministic judgments on a claim record dict → list of defect flags."""
-    out = []
-    for fn in JUDGMENTS:
+NON_ANCHOR_JUDGMENTS = (headline_decomposition, benchmark_leakage_check,
+                        endpoint_surrogate, license_completeness,
+                        counterfactual_control_disclosure, regulatory_status_precision,
+                        model_transparency, shadow_definition, metric_flip)
+
+
+def audit(record, anchor_resolver=None):
+    """Run all deterministic judgments on a claim record dict → list of defect flags.
+
+    anchor_resolver(a)->bool|None 可选: 让调用方(materials-ria-audit / evidence-schema)
+    注入各自图谱的回查函数, 从而 ANCHOR 也复用同一实现 → 判据代码单一事实源。
+    缺省用本包 bundled 镜像。
+    """
+    out = anchor_existence_check(record, resolver=anchor_resolver) if anchor_resolver \
+        else anchor_existence_check(record)
+    for fn in NON_ANCHOR_JUDGMENTS:
         out.extend(fn(record))
     return out
