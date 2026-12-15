@@ -16,12 +16,13 @@ This package ships a mirror synced weekly by CI, with provenance (source + sha25
 pip install ria-lint
 ```
 
-Available on PyPI (v0.4.0+). No runtime dependencies; Python 3.9+; standard library only.
+Version: **本仓版本 0.6.0 / PyPI 最新 0.6.0**（以 `pyproject.toml` 为准，两处当前一致）。
+Available on PyPI from v0.4.0 onward. No runtime dependencies; Python 3.9+; standard library only.
 
 For a specific version pin (recommended for reproducible audits):
 
 ```
-pip install "ria-lint==0.4.0"
+pip install "ria-lint==0.6.0"
 ```
 
 Future versions are published automatically by `.github/workflows/publish.yml` (PyPI Trusted
@@ -55,7 +56,7 @@ bundled graph/criteria no longer match the receipt's provenance.
 $ ria-lint --json lint --receipt claim.json
 {"claim.json": {"id": "CLAIM-LK99-2023", "receipt": {
    "flags": [{"judgment": "RIA-J-SHADOWDEF", ...}], "flag_count": 1,
-   "engine": "ria-lint", "engine_version": "0.5.0",
+   "engine": "ria-lint", "engine_version": "0.6.0",
    "judgments_applied": ["RIA-J-SHADOWDEF"],
    "provenance": {"anchors_sha256": "982bef91...", "criteria_sha256": "c7ef6f5b...", "node_count": 40},
    "core_sha256": "dcc9d180..."}}}
