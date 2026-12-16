@@ -64,7 +64,30 @@
 
 ---
 
-## 五、发布前还缺哪一步
+## 五、归属确认：conformance-kit 是独立仓库
+
+> **2026-12-16 归属核实** — 有人怀疑 conformance-kit 是不是 ria-instruments 的一个子目录。查证如下：
+
+| 项目 | 结果 |
+|---|---|
+| `gh api repos/yimeng2026/conformance-kit` | ✅ 存在，独立仓库，ID=1497932177 |
+| 创建时间 | 2026-12-15（非常新，昨天刚建）|
+| 最近 push | 2026-12-15，2 个 commit（"预注册 0001" + "实现三个域的符合性 kit"）|
+| 默认分支 | `main` |
+| 根目录结构 | `conformance/` 包目录 + `pyproject.toml` + `standards/` + `kits/` + `prereg/` + `docs/`（完整独立结构）|
+| `gh api repos/yimeng2026/ria-instruments/contents/conformance` | ❌ 404 Not Found（ria-instruments 根目录**没有** conformance 子目录）|
+| ria-instruments 本地 clone 内容 | 只有 `instruments/` 脚本目录，无 conformance |
+
+**结论**：conformance-kit 是 **yimeng2026 下独立的 Python 仓库**，与 ria-instruments 没有物理包含关系。两者概念上同属审计/合规工具族，但代码完全分离。
+
+- `conformance-kit` → `conformance/` 包（import 名 `conformance`），pyproject.toml、publish.yml 都应放在 `conformance-kit` 仓库根目录
+- ria-instruments → 纯复算脚本族，不构成单一 importable 包，**不**是 PyPI 候选
+
+**无需调整 pending publisher 表**——`Repository: conformance-kit` 这一行本来就是对的。工作流也不需要覆盖子目录，`actions/checkout@v4` + `python -m build` 从仓库根直接构建即可。
+
+---
+
+## 六、发布前还缺哪一步
 
 | 仓库 | 还需要做的 | 阻塞项 |
 |---|---|---|
@@ -76,7 +99,7 @@
 
 ---
 
-## 六、发布后校验（每个包）
+## 七、发布后校验（每个包）
 
 发布后在干净 venv 里验证：
 
