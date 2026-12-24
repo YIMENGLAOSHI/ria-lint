@@ -7,7 +7,7 @@ used by research-integrity audit tooling. Each `url`/`doi` node carries `verifie
 `http_status`, `checked_at` filled by `tools/recheck.py` in the authoritative repo
 (monthly live re-verification), never hand-authored — *generate-don't-author*.
 
-Authoritative graph: [yimeng2026/materials-ria-audit](https://github.com/yimeng2026/materials-ria-audit/blob/main/registry/anchors.json)
+Authoritative graph: [YIMENGLAOSHI/materials-ria-audit](https://github.com/YIMENGLAOSHI/materials-ria-audit/blob/main/registry/anchors.json)
 This package ships a mirror synced weekly by CI, with provenance (source + sha256 + timestamp).
 
 ## Install
