@@ -32,7 +32,7 @@ jobs:
           ria-lint verify
       - name: open PR if changed
         if: steps.drift.outputs.rc == '3'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v7
         with:
           branch: chore/sync-anchor-mirror
           commit-message: "chore(mirror): sync L0 anchor graph from materials-ria-audit"
